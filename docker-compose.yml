@@ -1,0 +1,66 @@
+name: fashionstore
+
+services:
+  mongo:
+    image: mongo:7.0
+    container_name: fashionstore-mongo
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+      MONGO_INITDB_DATABASE: ${MONGO_INITDB_DATABASE}
+    volumes:
+      - mongo_data:/data/db
+    ports:
+      # Host 27018 -> contenedor 27017 (evita choques con MongoDB local)
+      - "27018:27017"
+    networks:
+      - fashion-net
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --username $$MONGO_INITDB_ROOT_USERNAME --password $$MONGO_INITDB_ROOT_PASSWORD --authenticationDatabase admin --eval \"db.adminCommand('ping')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  backend:
+    build:
+      context: ./backend/backend2
+      dockerfile: Dockerfile
+    container_name: fashionstore-backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      PORT: 3001
+      MONGO_URI: ${MONGO_URI}
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - "3001:3001"
+    networks:
+      - fashion-net
+
+  frontend:
+    build:
+      context: ./frontend/frontend2
+      dockerfile: Dockerfile
+    container_name: fashionstore-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    networks:
+      - fashion-net
+
+volumes:
+  mongo_data:
+
+networks:
+  fashion-net:
+    driver: bridge

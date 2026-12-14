@@ -1,0 +1,33 @@
+# Env
+.env
+.env.local
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build
+dist/
+build/
+
+# Docker
+*.log
+
+# Secrets
+secrets/*
+!secrets/.gitkeep
+
+# Terraform
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/*.tfvars
+terraform/.terraform/
+terraform/.terraform.lock.hcl
+
+# OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

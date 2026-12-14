@@ -1,0 +1,21 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: fashionstore-ingress
+  namespace: fashionstore
+  labels:
+    app: fashionstore
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: fashionstore.local
+      http:
+        paths:
+          # Nginx del propio frontend hace de proxy de /api y /api-docs.
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  number: 8080

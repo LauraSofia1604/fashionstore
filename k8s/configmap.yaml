@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: fashionstore-config
+  namespace: fashionstore
+data:
+  PORT: "3001"
+  NODE_ENV: "production"
+  MONGO_INITDB_DATABASE: "fashionstore"
+  JWT_EXPIRES_IN: "2h"
+  ADMIN_EMAIL: "admin@fashionstore.com"

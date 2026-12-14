@@ -1,0 +1,194 @@
+{
+  "info": {
+    "name": "FashionStore API",
+    "description": "Colección de Postman para probar la API REST de FashionStore. El login guarda el JWT en la variable {{token}}.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3001",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "productoId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01. Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["health"]
+        },
+        "description": "Verifica que el backend y MongoDB estén activos."
+      }
+    },
+    {
+      "name": "02. Login admin",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "  const data = pm.response.json();",
+              "  pm.collectionVariables.set('token', data.token);",
+              "  console.log('JWT guardado en {{token}}');",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"admin@fashionstore.com\",\n  \"contrasena\": \"Admin1234\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "auth", "login"]
+        }
+      }
+    },
+    {
+      "name": "03. Listar productos (público)",
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/productos?pagina=1&limite=6&orden=precio-asc",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "productos"],
+          "query": [
+            { "key": "pagina", "value": "1" },
+            { "key": "limite", "value": "6" },
+            { "key": "orden", "value": "precio-asc" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "04. Productos destacados (público)",
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/productos/destacados",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "productos", "destacados"]
+        }
+      }
+    },
+    {
+      "name": "05. Guardar primer producto en variable",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const body = pm.response.json();",
+              "const products = Array.isArray(body) ? body : (body.productos || []);",
+              "if (products.length) {",
+              "  pm.collectionVariables.set('productoId', products[0]._id || products[0].id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/productos?limite=1",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "productos"],
+          "query": [{ "key": "limite", "value": "1" }]
+        }
+      }
+    },
+    {
+      "name": "06. Reseñas de un producto (público)",
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/productos/{{productoId}}/resenas",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "productos", "{{productoId}}", "resenas"]
+        }
+      }
+    },
+    {
+      "name": "07. Estadísticas de administrador",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/admin/estadisticas",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "admin", "estadisticas"]
+        },
+        "description": "Requiere el JWT obtenido en el paso 2."
+      }
+    },
+    {
+      "name": "08. Perfil del usuario autenticado",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/usuarios/perfil",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "usuarios", "perfil"]
+        }
+      }
+    },
+    {
+      "name": "09. Swagger JSON (OpenAPI 3.0)",
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api-docs.json",
+          "host": ["{{baseUrl}}"],
+          "path": ["api-docs.json"]
+        }
+      }
+    }
+  ]
+}

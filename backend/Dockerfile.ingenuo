@@ -1,0 +1,8 @@
+FROM node:latest
+WORKDIR /app
+COPY . .
+RUN npm install
+# Ejemplo de lo que NO se debe hacer: una contraseña escrita dentro de la imagen.
+ENV DB_PASSWORD=NO_PONER_CONTRASENAS_AQUI
+EXPOSE 3001
+CMD ["node", "server.js"]
